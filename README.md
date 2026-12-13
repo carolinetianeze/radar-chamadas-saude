@@ -4,7 +4,7 @@ Radar de chamadas abertas em ciências da saúde, nacionais e internacionais: ch
 
 **Site:** https://carolinetianeze.github.io/radar-chamadas-saude/
 
-- Atualizado toda segunda-feira.
+- Atualizado toda sexta-feira.
 - Datas e horários no horário de Brasília (UTC−3).
 - Os prazos são conferidos nas páginas oficiais sempre que possível; confirme sempre na fonte antes de submeter.
 
