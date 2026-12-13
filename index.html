@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de chamadas em saúde</title>
+<meta name="claude:search" content="Radar de chamadas abertas em ciências da saúde, nacionais e internacionais: chamadas de artigos para edições temáticas, editais de fomento, prazos de resumos em congressos, prêmios e bolsas. Um radar animado mostra cada prazo como um ponto colorido por categoria, mais perto do centro quanto mais perto de fechar; abaixo, barras de prazos por mês e cartões filtráveis por categoria, âmbito, subárea e busca, com link para a agenda. Parecido com um agregador de calls for papers e funding opportunities.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f8f5,#071b1a);--card:light-dark(#ffffff,#0e2a28);--ink:light-dark(#0f2624,#e6f4f0);--mute:light-dark(#587370,#93b3ae);--line:light-dark(#dcebe5,#1d3d3a);--deep:#0b3b3c;--mint:#7ee0b8;--coral:#ff6f61;--art:#2f7de1;--fom:#0f9e8e;--eve:#8b5cf6;--pre:#d94f9a;--red:#e5383b;--yel:#f4b400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0}
+a{color:light-dark(#0b7d70,#7ee0b8)}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:radial-gradient(120% 90% at 85% 40%,#135656 0%,var(--deep) 60%);color:#eafaf4;overflow:hidden}
+#top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+#top h1{font-size:clamp(36px,5.2vw,56px);color:#fff;letter-spacing:-.02em}
+#top p{max-width:52ch;margin:14px 0 22px;font-size:17px;color:#cfeee3}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stats div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 16px;flex:1 1 90px}
+.stats b{display:block;font-size:clamp(28px,3.5vw,38px);line-height:1;color:#fff}
+.stats div:nth-child(2) b{color:var(--yel)}.stats div:nth-child(3) b{color:var(--coral)}
+.stats span{font-size:14px;color:#cfeee3}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:18px;font-size:14px;color:#cfeee3}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#radar{width:100%;max-width:520px;aspect-ratio:1;justify-self:center;display:block}
+#radar .sw{transform-origin:50% 50%;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#radar circle.b{cursor:pointer;transition:r .15s}
+#radar circle.b:hover{r:9}
+@media(max-width:760px){#top .wrap{grid-template-columns:1fr}#radar{max-width:380px}}
+</style>
+<style>
+#lang{background:#072b2c;color:#cfeee3;padding:8px max(5vw,16px)}
+#lang .wrap{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:14px}
+#lang button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#eafaf4;border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:700}
+#lang button[aria-pressed=true]{background:var(--mint);color:#072b2c;border-color:var(--mint)}
+</style>
+<nav id="lang" aria-label="Idioma / Language / Idioma"><div class="wrap"><span data-i="lang">Idioma</span><button data-l="pt" aria-pressed="true">Português</button><button data-l="en" aria-pressed="false">English</button><button data-l="es" aria-pressed="false">Español</button></div></nav>
+<header id="top" class="band">
+ <div class="wrap">
+  <div>
+   <h1 data-i="h1">Radar de chamadas em saúde</h1>
+   <p data-i="intro">Chamadas de artigos, editais de fomento, prazos de congressos, prêmios e bolsas em ciências da saúde, no Brasil e no exterior. Atualizado toda segunda-feira.</p>
+   <div class="stats" aria-live="polite">
+    <div><b id="sOpen">–</b><span data-i="st1">no radar</span></div>
+    <div><b id="s30">–</b><span data-i="st2">fecham em 30 dias</span></div>
+    <div><b id="s7">–</b><span data-i="st3">fecham em 7 dias</span></div>
+   </div>
+   <div class="key"><span><i style="background:var(--art)"></i><span data-i="k1">Artigos</span></span><span><i style="background:var(--fom)"></i><span data-i="k2">Fomento</span></span><span><i style="background:var(--eve)"></i><span data-i="k3">Eventos</span></span><span><i style="background:var(--pre)"></i><span data-i="k4">Prêmios e bolsas</span></span></div>
+  </div>
+  <svg id="radar" viewBox="0 0 400 400" role="img" aria-label="Radar dos prazos: cada ponto é uma chamada; quanto mais perto do centro, mais perto de fechar"></svg>
+ </div>
+</header>
+
+<style>
+#months h2{font-size:22px;margin-bottom:4px}
+#months p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.mbox{background:var(--card);border-radius:20px;padding:20px 18px 14px;box-shadow:0 1px 2px rgba(11,59,60,.06),0 8px 24px rgba(11,59,60,.06)}
+.mrow{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:8px;align-items:end;height:160px}
+.mcol{display:flex;flex-direction:column;justify-content:flex-end;height:100%;border:0;background:none;padding:0;cursor:pointer;gap:6px;min-height:44px;border-radius:10px}
+.mcol i{display:block;background:light-dark(#bfeedd,#1f5a52);border-radius:8px;min-height:6px;transition:background .15s}
+.mcol:hover i{background:var(--fom)}
+.mcol[aria-pressed=true] i{background:var(--deep)}
+.mcol small{font-size:13px;color:var(--mute);text-align:center}
+.mcol em{font-style:normal;font-weight:800;font-size:14px;text-align:center}
+@media(max-width:600px){.mrow{gap:3px}.mcol small{font-size:11px}}
+</style>
+<style>
+.cgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.cal .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal .ch b{font-size:20px;text-transform:capitalize}
+.cal .ch button{width:44px;height:44px;border-radius:50%;border:0;background:light-dark(#eef5f2,#163633);cursor:pointer;font-size:20px;font-weight:800}
+.cw,.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cw span{font-size:12px;font-weight:700;color:var(--mute);text-align:center;padding:4px 0}
+.dy{min-height:58px;border:0;border-radius:12px;background:light-dark(#f4f9f7,#12302d);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 2px;gap:4px;font-weight:700;font-size:14px}
+.dy.o{background:none;color:var(--mute);opacity:.45}
+.dy.td{outline:2px solid var(--fom);outline-offset:-2px}
+.dy[aria-pressed=true]{background:var(--deep);color:#fff}
+.dy.e:hover{background:light-dark(#dff3ea,#1b4642)}
+.dy[aria-pressed=true]:hover{background:var(--deep)}
+.dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:40px}
+.dots i{width:8px;height:8px;border-radius:50%}
+.yr h3{font-size:16px;margin:0 0 10px}
+.yr .mrow{height:calc(100% - 34px);min-height:200px}
+@media(max-width:860px){.cgrid{grid-template-columns:1fr}.yr .mrow{height:150px;min-height:0}}
+@media(max-width:480px){.dy{min-height:48px;font-size:13px}.dots i{width:6px;height:6px}}
+</style>
+<section id="months" class="band">
+ <div class="wrap">
+  <h2 data-i="mh">Calendário de prazos</h2>
+  <p data-i="mp">Toque num dia para ver as chamadas que fecham nele, ou num mês do panorama do ano.</p>
+  <div class="cgrid">
+   <div class="mbox cal">
+    <div class="ch"><button id="cprev" type="button">‹</button><b id="ctit"></b><button id="cnext" type="button">›</button></div>
+    <div class="cw" id="cw"></div>
+    <div class="cg" id="cg" role="group"></div>
+   </div>
+   <div class="mbox yr"><h3 data-i="yr">Panorama do ano</h3><div class="mrow" id="mrow" role="group" aria-label="Filtrar por mês do prazo"></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#tools{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding-block:12px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs button{border:0;background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(11,59,60,.08)}
+.tabs button i{width:10px;height:10px;border-radius:50%}
+.tabs button[aria-pressed=true]{background:var(--deep);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row input,.row select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.row input{flex:1 1 220px}
+.row select{flex:0 1 200px}
+#clear{border:0;background:none;text-decoration:underline;cursor:pointer;min-height:44px;color:var(--mute)}
+@media(max-width:900px){#tools{position:static;backdrop-filter:none;background:var(--bg)}}
+</style>
+<section id="tools" class="band">
+ <div class="wrap">
+  <div class="tabs" id="tabs" role="group" aria-label="Categoria">
+   <button data-c="" aria-pressed="true"><span data-i="all">Todas</span></button>
+   <button data-c="artigos" aria-pressed="false"><i style="background:var(--art)"></i><span data-i="c1">Chamadas de artigos</span></button>
+   <button data-c="fomento" aria-pressed="false"><i style="background:var(--fom)"></i><span data-i="c2">Editais de fomento</span></button>
+   <button data-c="eventos" aria-pressed="false"><i style="background:var(--eve)"></i><span data-i="c3">Eventos e resumos</span></button>
+   <button data-c="premios" aria-pressed="false"><i style="background:var(--pre)"></i><span data-i="c4">Prêmios e bolsas</span></button>
+  </div>
+  <div class="row">
+   <input id="q" type="search" placeholder="Buscar título, revista, agência, tema" aria-label="Buscar">
+   <select id="amb" aria-label="Âmbito"><option value="" data-i="a0">Nacional e internacional</option><option value="nacional" data-i="a1">Nacional</option><option value="internacional" data-i="a2">Internacional</option></select>
+   <select id="sub" aria-label="Subárea"><option value="" data-i="s0">Todas as subáreas</option></select>
+   <select id="ord" aria-label="Ordenar"><option value="prazo" data-i="o1">Prazo mais próximo</option><option value="novo" data-i="o2">Adicionadas recentemente</option></select>
+   <button id="clear" type="button" data-i="clr">Limpar filtros</button>
+  </div>
+ </div>
+</section>
+
+<style>
+#list .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.cd{--k:var(--fom);background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(11,59,60,.06),0 8px 24px rgba(11,59,60,.06);transition:transform .15s,box-shadow .15s}
+.cd:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(11,59,60,.08),0 14px 32px rgba(11,59,60,.1)}
+.cd.artigos{--k:var(--art)}.cd.fomento{--k:var(--fom)}.cd.eventos{--k:var(--eve)}.cd.premios{--k:var(--pre)}
+.hd{display:flex;align-items:center;gap:12px}
+.dt{width:62px;height:62px;flex:none;border-radius:16px;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--ink);display:grid;place-content:center;text-align:center;line-height:1.05}
+.dt b{font-size:24px}.dt span{font-size:12px;font-weight:700;color:var(--k)}
+.dt.nd{font-size:12px;font-weight:700;padding:4px;color:var(--k)}
+.pl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cat{font-size:13px;font-weight:700;color:var(--k)}
+.left{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:light-dark(#eef5f2,#163633)}
+.u1 .left{background:var(--red);color:#fff}.u7 .left{background:var(--yel);color:#2b1d00}
+.cd h3{font-size:17px;line-height:1.3;font-weight:700}
+.cd h3 a{color:inherit;text-decoration:none}.cd h3 a:hover{text-decoration:underline}
+.org{color:var(--mute);font-size:14px;margin-top:-4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tags span{background:light-dark(#eef5f2,#163633);border-radius:999px;padding:3px 10px}
+.nt{font-size:14px;margin:0;color:var(--mute)}
+.hr{font-size:13px;font-weight:700;color:var(--mute);margin-top:-4px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.act a{font-size:14px;font-weight:700;text-decoration:none;border-radius:999px;padding:9px 14px;min-height:40px;display:inline-flex;align-items:center}
+.act a:first-child{background:var(--deep);color:#fff}
+.act a+a{background:light-dark(#eef5f2,#163633);color:var(--ink)}
+.act label{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid light-dark(#dcebe5,#1d3d3a);cursor:pointer;margin-left:auto}
+.act input{width:18px;height:18px;accent-color:var(--deep)}
+.cd.sl{outline:3px solid var(--ink);outline-offset:-3px}
+.lh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.lh p{margin:0}
+#selvis{border:0;background:none;text-decoration:underline;font-weight:700;cursor:pointer;min-height:40px;color:inherit}
+#sbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;background:var(--deep);color:#fff;border-radius:20px;padding:12px 14px;display:none;flex-wrap:wrap;align-items:center;gap:8px;width:min(760px,calc(100% - 24px));box-shadow:0 12px 32px rgba(0,0,0,.3)}
+#sbar.on{display:flex}
+#sbar b{font-size:16px;margin-right:auto}
+#sbar button{border:0;border-radius:999px;padding:9px 14px;min-height:42px;font-weight:700;cursor:pointer}
+#sbar .p{background:var(--mint);color:#072b2c}
+#ov{position:fixed;inset:0;background:rgba(4,20,18,.6);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+#ov.on{display:flex}
+#ov .bx{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}
+#ov h3{font-size:20px;margin:0 0 10px}
+#ov ol{padding-left:20px;font-size:15px;margin:0 0 12px}
+#ov textarea{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+#ov .r{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+#ov button{border:0;border-radius:999px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer}
+#ovc{background:var(--deep);color:#fff}#ovx{background:light-dark(#eef5f2,#163633);color:var(--ink)}
+#sbar .s{background:rgba(255,255,255,.14);color:#fff}
+#sbar small{flex-basis:100%;font-size:13px;color:#cfeee3}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#0f2624;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:21;display:none;max-width:90vw}
+main{padding-bottom:140px}
+#count{font-weight:700;margin:0 0 12px}
+#empty{display:none;padding:32px;background:var(--card);border-radius:20px;text-align:center}
+aside{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(11,59,60,.06),0 8px 24px rgba(11,59,60,.06);position:sticky;top:150px}
+aside h2{font-size:18px;margin:0 0 8px}
+aside p,aside li{font-size:14px}
+aside ul{padding-left:18px;margin:0}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}
+.lg i{min-width:62px;text-align:center;font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+@media(max-width:900px){#list .wrap{grid-template-columns:1fr}aside{position:static}}
+</style>
+<main id="list" class="band">
+ <div class="wrap">
+  <div>
+   <div class="lh"><p id="count" aria-live="polite"></p><button id="selvis" type="button" data-i="selv">Selecionar visíveis</button></div>
+   <div id="cards"></div>
+   <div id="empty"><span data-i="none">Nenhuma chamada com esses filtros.</span> <button id="clear2" type="button" style="border:0;background:none;text-decoration:underline;color:inherit;cursor:pointer;font-weight:700" data-i="clr">Limpar filtros</button></div>
+  </div>
+  <aside>
+   <h2 data-i="how">Como ler</h2>
+   <div class="lg"><i style="background:var(--red);color:#fff" data-i="l1a">Hoje</i><span data-i="l1">Fecha hoje ou amanhã</span></div>
+   <div class="lg"><i style="background:var(--yel);color:#2b1d00" data-i="l2a">7 dias</i><span data-i="l2">Fecha em até 7 dias</span></div>
+   <div class="lg"><i style="background:light-dark(#eef5f2,#163633)" data-i="l3a">Depois</i><span data-i="l3">Prazo mais distante</span></div>
+   <p data-i="nod">Sem data, a chamada aparece como <b>fluxo contínuo</b>, <b>prazo a definir</b> (evento anunciado, chamada ainda não aberta) ou <b>prazo não informado</b> (a página oficial não mostra a data).</p>
+   <h2 style="margin-top:18px" data-i="att">Atenção</h2>
+   <ul data-i="attl">
+    <li>Isto é um agregador: confirme sempre o prazo e as regras na página oficial.</li>
+    <li>Prorrogações podem levar até uma semana para aparecer aqui.</li>
+    <li><b>Data via agregador</b>: o prazo foi lido num site secundário, não na página da revista.</li>
+    <li>MDPI, Frontiers e BMC costumam cobrar taxa de publicação (APC).</li>
+   </ul>
+   <p id="upd" style="color:var(--mute);margin-bottom:0"></p>
+  </aside>
+ </div>
+</main>
+
+<style>
+footer{background:var(--deep);color:#cfeee3;font-size:15px}
+footer a{color:var(--mint)}
+footer p{margin:0 0 6px}
+.fw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end}
+.cur{font-size:17px;color:#fff}
+.src{font-size:14px;color:#a9cfc3}
+#plinks a{margin-left:14px}
+@media(max-width:760px){.fw{grid-template-columns:1fr}}
+</style>
+<div id="sbar" role="region" aria-live="polite"><b id="scount"></b><button id="sdl" class="p" type="button" data-i="dlb">Baixar para Google e Outlook (.ics)</button><button id="sclr" class="s" type="button" data-i="clsel">Limpar seleção</button><small id="stip" data-i="tip2">O arquivo .ics abre no Google Agenda, Outlook e Apple Calendar, com lembrete 7 dias antes de cada prazo.</small></div>
+<div id="toast" role="status"></div>
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="bx"><h3 id="ovt" data-i="ovt">Salvar os prazos na sua agenda</h3><ol data-i="ovs"></ol><textarea id="ovta" readonly aria-label="ICS"></textarea><div class="r"><button id="ovx" type="button" data-i="close">Fechar</button><button id="ovc" type="button" data-i="cpb">Copiar conteúdo</button></div></div></div>
+<footer class="band"><div class="wrap fw">
+ <div><p class="cur"><span data-i="cur">Curadoria</span>: <b>Caroline Tianeze de Castro</b></p>
+ <p data-i="aff">Instituto de Saúde Coletiva da Universidade Federal da Bahia (ISC/UFBA)</p>
+ <p class="ct"><span data-i="ct">Contato</span>: <a href="mailto:carolinetianeze@gmail.com">carolinetianeze@gmail.com</a><span id="plinks"></span></p></div>
+ <p class="src" data-i="src">Levantamento em fontes oficiais de agências, revistas e sociedades científicas, complementado por agregadores quando indicado. Datas, horários e contagem de dias no horário de Brasília (UTC−3). Quando o organizador não informa o horário, considere o fim do dia no fuso dele.</p>
+</div></footer>
+
+<script>
+{
+const UPDATED='2026-12-13';
+const COL={artigos:'#2f7de1',fomento:'#0f9e8e',eventos:'#8b5cf6',premios:'#d94f9a'};
+const LINKS={lattes:'http://lattes.cnpq.br/9295760352039002',linkedin:'https://www.linkedin.com/in/caroline-tianeze-de-castro/',orcid:'https://orcid.org/0000-0002-9445-8842'};
+const T={
+pt:{mh:'Calendário de prazos',mp:'Toque num dia para ver as chamadas que fecham nele, ou num mês do panorama do ano.',yr:'Panorama do ano',wd:['dom','seg','ter','qua','qui','sex','sáb'],MESL:['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],ind:(d,m,y)=>' com prazo em '+d+' de '+m+' de '+y,prev:'Mês anterior',next:'Próximo mês',sel:'Selecionar',selv:'Selecionar visíveis',nsel:n=>n+(n===1?' prazo selecionado':' prazos selecionados'),dlb:'Baixar para Google e Outlook (.ics)',cpb:'Copiar conteúdo',close:'Fechar',ovt:'Salvar os prazos na sua agenda',ovs:'<li>Este navegador não permitiu o download direto. Clique em <b>Copiar conteúdo</b>.</li><li>Abra um editor de texto (Bloco de Notas, TextEdit), cole e salve como <b>radar.ics</b>.</li><li><b>Google Agenda</b>: Configurações › Importar e exportar › Importar. <b>Outlook</b>: Adicionar agenda › Carregar do arquivo. No celular, abra o arquivo direto.</li>',clsel:'Limpar seleção',tip2:'O arquivo .ics abre no Google Agenda (Configurações › Importar), no Outlook e no Apple Calendar, com lembrete 7 dias antes de cada prazo.',cpok:'Conteúdo .ics copiado. Cole num arquivo de texto salvo como radar.ics e importe na sua agenda.',dlok:'Arquivo salvo. Abra-o ou importe-o na sua agenda.',dlno:'Download cancelado.',outl:'Outlook',rem:'Lembrete: prazo em 7 dias',lang:'Idioma',h1:'Radar de chamadas em saúde',intro:'Chamadas de artigos, editais de fomento, prazos de congressos, prêmios e bolsas em ciências da saúde, no Brasil e no exterior. Atualizado toda segunda-feira.',st1:'no radar',st2:'fecham em 30 dias',st3:'fecham em 7 dias',k1:'Artigos',k2:'Fomento',k3:'Eventos',k4:'Prêmios e bolsas',all:'Todas',c1:'Chamadas de artigos',c2:'Editais de fomento',c3:'Eventos e resumos',c4:'Prêmios e bolsas',a0:'Nacional e internacional',a1:'Nacional',a2:'Internacional',s0:'Todas as subáreas',o1:'Prazo mais próximo',o2:'Adicionadas recentemente',clr:'Limpar filtros',none:'Nenhuma chamada com esses filtros.',how:'Como ler',l1a:'Hoje',l1:'Fecha hoje ou amanhã',l2a:'7 dias',l2:'Fecha em até 7 dias',l3a:'Depois',l3:'Prazo mais distante',nod:'Sem data, a chamada aparece como <b>fluxo contínuo</b>, <b>prazo a definir</b> (evento anunciado, chamada ainda não aberta) ou <b>prazo não informado</b> (a página oficial não mostra a data).',att:'Atenção',attl:'<li>Isto é um agregador: confirme sempre o prazo e as regras na página oficial.</li><li>Prorrogações podem levar até uma semana para aparecer aqui.</li><li><b>Data via agregador</b>: o prazo foi lido num site secundário e não pôde ser confirmado na página oficial.</li><li>MDPI, Frontiers e BMC costumam cobrar taxa de publicação (APC).</li><li>Títulos e notas aparecem no idioma original da chamada.</li>',cur:'Curadoria',aff:'Instituto de Saúde Coletiva da Universidade Federal da Bahia (ISC/UFBA)',ct:'Contato',src:'Levantamento em fontes oficiais de agências, revistas e sociedades científicas, complementado por agregadores quando indicado. Datas, horários e contagem de dias no horário de Brasília (UTC−3). Quando o organizador não informa o horário, considere o fim do dia no fuso dele.',q:'Buscar título, revista, agência, tema',
+ C:{artigos:'Chamada de artigos',fomento:'Edital de fomento',eventos:'Evento / resumos',premios:'Prêmio / bolsa'},ST:{continuo:'Fluxo contínuo',definir:'Prazo a definir',ni:'Prazo não informado'},
+ MES:['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],today:'Fecha hoje',tom:'Fecha amanhã',left:n=>'Faltam '+n+' dias',nat:'Nacional',int:'Internacional',ag:'data via agregador',off:'Página oficial',cal:'Google',dl:'Prazo',
+ cnt:n=>n+(n===1?' chamada':' chamadas'),inm:(m,y)=>' com prazo em '+m+' de '+y,upd:'Última atualização',dp:'prazos',rings:['7 dias','30 dias','3 meses','6 meses','1 ano'],tip:n=>n===0?'fecha hoje':'faltam '+n+' dias',hb:h=>'Até '+h+' (horário de Brasília)',hn:'Horário não informado pelo organizador',
+ radar:'Radar dos prazos: cada ponto é uma chamada; quanto mais perto do centro, mais perto de fechar',mf:'Filtrar por mês do prazo',cat:'Categoria'},
+en:{mh:'Deadline calendar',mp:'Tap a day to see the calls closing on it, or a month in the year overview.',yr:'Year overview',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MESL:['January','February','March','April','May','June','July','August','September','October','November','December'],ind:(d,m,y)=>' closing on '+m+' '+d+', '+y,prev:'Previous month',next:'Next month',sel:'Select',selv:'Select visible',nsel:n=>n+(n===1?' deadline selected':' deadlines selected'),dlb:'Download for Google & Outlook (.ics)',cpb:'Copy content',close:'Close',ovt:'Save the deadlines to your calendar',ovs:'<li>This browser did not allow a direct download. Click <b>Copy content</b>.</li><li>Open a text editor (Notepad, TextEdit), paste and save as <b>radar.ics</b>.</li><li><b>Google Calendar</b>: Settings › Import & export › Import. <b>Outlook</b>: Add calendar › Upload from file. On a phone, just open the file.</li>',clsel:'Clear selection',tip2:'The .ics file opens in Google Calendar (Settings › Import), Outlook and Apple Calendar, with a reminder 7 days before each deadline.',cpok:'.ics content copied. Paste it into a text file saved as radar.ics and import it into your calendar.',dlok:'File saved. Open or import it into your calendar.',dlno:'Download cancelled.',outl:'Outlook',rem:'Reminder: deadline in 7 days',lang:'Language',h1:'Health research calls radar',intro:'Calls for papers, funding opportunities, conference deadlines, awards and fellowships in the health sciences, in Brazil and abroad. Updated every Monday.',st1:'on the radar',st2:'close within 30 days',st3:'close within 7 days',k1:'Papers',k2:'Funding',k3:'Events',k4:'Awards & fellowships',all:'All',c1:'Calls for papers',c2:'Funding calls',c3:'Events & abstracts',c4:'Awards & fellowships',a0:'National and international',a1:'National (Brazil)',a2:'International',s0:'All subfields',o1:'Closest deadline',o2:'Recently added',clr:'Clear filters',none:'No calls match these filters.',how:'How to read',l1a:'Today',l1:'Closes today or tomorrow',l2a:'7 days',l2:'Closes within 7 days',l3a:'Later',l3:'Later deadline',nod:'Without a date, a call is shown as <b>rolling</b>, <b>deadline to be announced</b> (event announced, call not yet open) or <b>deadline not stated</b> (the official page shows no date).',att:'Please note',attl:'<li>This is an aggregator: always confirm the deadline and rules on the official page.</li><li>Extensions may take up to a week to show up here.</li><li><b>Date via aggregator</b>: the deadline came from a secondary site and could not be confirmed on the official page.</li><li>MDPI, Frontiers and BMC usually charge publication fees (APCs).</li><li>Titles and notes are shown in the original language of each call.</li>',cur:'Curated by',aff:'Institute of Collective Health, Federal University of Bahia (ISC/UFBA), Brazil',ct:'Contact',src:'Compiled from official pages of funders, journals and scientific societies, complemented by aggregators where indicated. Dates, times and day counts are in Brasília time (UTC−3). When the organiser states no time, assume the end of the day in their time zone.',q:'Search title, journal, funder, topic',
+ C:{artigos:'Call for papers',fomento:'Funding call',eventos:'Event / abstracts',premios:'Award / fellowship'},ST:{continuo:'Rolling',definir:'Deadline TBA',ni:'Deadline not stated'},
+ MES:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],today:'Closes today',tom:'Closes tomorrow',left:n=>n+' days left',nat:'National (Brazil)',int:'International',ag:'date via aggregator',off:'Official page',cal:'Google',dl:'Deadline',
+ cnt:n=>n+(n===1?' call':' calls'),inm:(m,y)=>' closing in '+m+' '+y,upd:'Last updated',dp:'deadlines',rings:['7 days','30 days','3 months','6 months','1 year'],tip:n=>n===0?'closes today':n+' days left',hb:h=>'Until '+h+' Brasília time (UTC−3)',hn:'Time not stated by the organiser',
+ radar:'Deadline radar: each dot is a call; the closer to the centre, the sooner it closes',mf:'Filter by deadline month',cat:'Category'},
+es:{mh:'Calendario de plazos',mp:'Toca un día para ver las convocatorias que cierran en él, o un mes del panorama del año.',yr:'Panorama del año',wd:['dom','lun','mar','mié','jue','vie','sáb'],MESL:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],ind:(d,m,y)=>' con plazo el '+d+' de '+m+' de '+y,prev:'Mes anterior',next:'Mes siguiente',sel:'Seleccionar',selv:'Seleccionar visibles',nsel:n=>n+(n===1?' plazo seleccionado':' plazos seleccionados'),dlb:'Descargar para Google y Outlook (.ics)',cpb:'Copiar contenido',close:'Cerrar',ovt:'Guardar los plazos en tu agenda',ovs:'<li>Este navegador no permitió la descarga directa. Haz clic en <b>Copiar contenido</b>.</li><li>Abre un editor de texto (Bloc de notas, TextEdit), pega y guarda como <b>radar.ics</b>.</li><li><b>Google Calendar</b>: Configuración › Importar y exportar › Importar. <b>Outlook</b>: Agregar calendario › Cargar desde archivo. En el celular, abre el archivo directamente.</li>',clsel:'Limpiar selección',tip2:'El archivo .ics se abre en Google Calendar (Configuración › Importar), Outlook y Apple Calendar, con recordatorio 7 días antes de cada plazo.',cpok:'Contenido .ics copiado. Pégalo en un archivo de texto guardado como radar.ics e impórtalo en tu agenda.',dlok:'Archivo guardado. Ábrelo o impórtalo en tu agenda.',dlno:'Descarga cancelada.',outl:'Outlook',rem:'Recordatorio: plazo en 7 días',lang:'Idioma',h1:'Radar de convocatorias en salud',intro:'Convocatorias de artículos, de financiamiento, plazos de congresos, premios y becas en ciencias de la salud, en Brasil y en el exterior. Actualizado todos los lunes.',st1:'en el radar',st2:'cierran en 30 días',st3:'cierran en 7 días',k1:'Artículos',k2:'Financiamiento',k3:'Eventos',k4:'Premios y becas',all:'Todas',c1:'Convocatorias de artículos',c2:'Financiamiento',c3:'Eventos y resúmenes',c4:'Premios y becas',a0:'Nacional e internacional',a1:'Nacional (Brasil)',a2:'Internacional',s0:'Todas las subáreas',o1:'Plazo más próximo',o2:'Agregadas recientemente',clr:'Limpiar filtros',none:'Ninguna convocatoria con estos filtros.',how:'Cómo leer',l1a:'Hoy',l1:'Cierra hoy o mañana',l2a:'7 días',l2:'Cierra en hasta 7 días',l3a:'Después',l3:'Plazo más lejano',nod:'Sin fecha, la convocatoria aparece como <b>flujo continuo</b>, <b>plazo por definir</b> (evento anunciado, convocatoria aún no abierta) o <b>plazo no informado</b> (la página oficial no muestra la fecha).',att:'Atención',attl:'<li>Esto es un agregador: confirma siempre el plazo y las reglas en la página oficial.</li><li>Las prórrogas pueden tardar hasta una semana en aparecer aquí.</li><li><b>Fecha vía agregador</b>: el plazo vino de un sitio secundario y no pudo confirmarse en la página oficial.</li><li>MDPI, Frontiers y BMC suelen cobrar tasa de publicación (APC).</li><li>Títulos y notas aparecen en el idioma original de cada convocatoria.</li>',cur:'Curaduría',aff:'Instituto de Salud Colectiva de la Universidad Federal de Bahía (ISC/UFBA), Brasil',ct:'Contacto',src:'Relevamiento en páginas oficiales de agencias, revistas y sociedades científicas, complementado con agregadores cuando se indica. Fechas, horas y conteo de días en hora de Brasilia (UTC−3). Si el organizador no informa la hora, considera el fin del día en su huso horario.',q:'Buscar título, revista, agencia, tema',
+ C:{artigos:'Convocatoria de artículos',fomento:'Financiamiento',eventos:'Evento / resúmenes',premios:'Premio / beca'},ST:{continuo:'Flujo continuo',definir:'Plazo por definir',ni:'Plazo no informado'},
+ MES:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],today:'Cierra hoy',tom:'Cierra mañana',left:n=>'Faltan '+n+' días',nat:'Nacional (Brasil)',int:'Internacional',ag:'fecha vía agregador',off:'Página oficial',cal:'Google',dl:'Plazo',
+ cnt:n=>n+(n===1?' convocatoria':' convocatorias'),inm:(m,y)=>' con plazo en '+m+' de '+y,upd:'Última actualización',dp:'plazos',rings:['7 días','30 días','3 meses','6 meses','1 año'],tip:n=>n===0?'cierra hoy':'faltan '+n+' días',hb:h=>'Hasta las '+h+' (hora de Brasilia)',hn:'Hora no informada por el organizador',
+ radar:'Radar de plazos: cada punto es una convocatoria; cuanto más cerca del centro, más pronto cierra',mf:'Filtrar por mes del plazo',cat:'Categoría'}};
+const SUBT={en:{'Saúde coletiva e políticas':'Public health & policy','Epidemiologia e bioestatística':'Epidemiology & biostatistics','Farmacoepidemiologia, RWE e ATS':'Pharmacoepidemiology, RWE & HTA','Clínica e cuidado':'Clinical care','Saúde digital e IA':'Digital health & AI','Doenças infecciosas e saúde global':'Infectious diseases & global health','Saúde mental':'Mental health','Nutrição e alimentação':'Nutrition & food','Genômica e medicina de precisão':'Genomics & precision medicine'},
+es:{'Saúde coletiva e políticas':'Salud colectiva y políticas','Epidemiologia e bioestatística':'Epidemiología y bioestadística','Farmacoepidemiologia, RWE e ATS':'Farmacoepidemiología, RWE y ETS','Clínica e cuidado':'Clínica y cuidado','Saúde digital e IA':'Salud digital e IA','Doenças infecciosas e saúde global':'Enfermedades infecciosas y salud global','Saúde mental':'Salud mental','Nutrição e alimentação':'Nutrición y alimentación','Genômica e medicina de precisão':'Genómica y medicina de precisión'}};
+let LG='pt';
+try{const s=localStorage.getItem('radarL');LG=s&&T[s]?s:((navigator.language||'pt').slice(0,2) in T?(navigator.language||'pt').slice(0,2):'pt')}catch(e){}
+const L=()=>T[LG];const sl=s=>(SUBT[LG]&&SUBT[LG][s])||s;
+// h = horário do prazo já convertido para Brasília (HH:MM), com d também na data de Brasília
+// c categoria, a âmbito, s subáreas, d prazo (AAAA-MM-DD) ou null + st, u link, n nota, ag = data via agregador, add = data em que entrou no radar
+const D=[
+{t:'Digital and AI-driven surveillance of emerging and re-emerging infectious diseases',o:'Infectious Disease Reports (MDPI) — edição especial',c:'artigos',a:'internacional',s:['Doenças infecciosas e saúde global','Saúde digital e IA'],d:'2027-12-31',u:'https://www.mdpi.com/journal/idr/special_issues/8ZJ8KTIF3Q',n:'Machine learning, vigilância genômica, epidemiologia digital e sistemas de apoio à decisão.'},
+{t:'Mathematical modeling and statistical methods for epidemiology',o:'Mathematics (MDPI) — edição especial',c:'artigos',a:'internacional',s:['Epidemiologia e bioestatística'],d:'2027-05-31',u:'https://www.mdpi.com/journal/mathematics/special_issues/G51NZP6EFD'},
+{t:'Innovations in biostatistics and epidemiological modelling for tackling global disease burden',o:'International Journal of Environmental Research and Public Health (MDPI)',c:'artigos',a:'internacional',s:['Epidemiologia e bioestatística','Doenças infecciosas e saúde global'],d:'2027-03-31',u:'https://www.mdpi.com/journal/ijerph/special_issue_flyer_pdf_v2/N35802OCZ8',n:'Métodos bayesianos, espaço-temporais, inferência causal e ML para carga de doença, com ênfase em países de renda baixa e média.'},
+{t:'Equitable interventions for cardiovascular disease prevention',o:'BMC Global and Public Health',c:'artigos',a:'internacional',s:['Saúde coletiva e políticas'],d:'2027-03-05',u:'https://link.springer.com/journal/44263/collections'},
+{t:'Methodologies for participatory and engaged research',o:'BMC Medical Research Methodology — Collection',c:'artigos',a:'internacional',s:['Epidemiologia e bioestatística','Saúde coletiva e políticas'],d:'2027-03-30',u:'https://link.springer.com/journal/12874/collections',n:'Envolvimento de pacientes e do público, coprodução e engajamento comunitário em pesquisa.'},
+{t:'Ultra-processed food and health: evidence, mechanisms and policy implications',o:'BMC Medicine — Collection',c:'artigos',a:'internacional',s:['Nutrição e alimentação'],d:'2027-01-11',u:'https://link.springer.com/journal/12916/collections'},
+{t:'Challenges and opportunities in obesity treatment',o:'BMC Medicine — Collection',c:'artigos',a:'internacional',s:['Clínica e cuidado','Nutrição e alimentação'],d:'2027-03-02',u:'https://link.springer.com/journal/12916/collections'},
+{t:'Predicting pathogen evolution and immune evasion: the impact of vaccines',o:'BMC Medicine — Collection',c:'artigos',a:'internacional',s:['Doenças infecciosas e saúde global'],d:'2027-03-23',u:'https://link.springer.com/journal/12916/collections'},
+{t:'Genetic screening in childhood: paths to preventing future illness and personalized care',o:'BMC Medicine — Collection',c:'artigos',a:'internacional',s:['Genômica e medicina de precisão','Clínica e cuidado'],d:'2027-04-29',u:'https://link.springer.com/journal/12916/collections'},
+{t:'Harmonized pregnancy studies to enhance validity of drug safety studies evaluating real-world evidence',o:'Frontiers — Research Topic (força-tarefa MiPAL/ISPE)',c:'artigos',a:'internacional',s:['Farmacoepidemiologia, RWE e ATS'],d:'2027-01-01',u:'https://www.frontiersin.org/research-topics/81000/harmonized-pregnancy-studies-to-enhance-external-and-internal-validity-of-drug-safety-studies-evaluating-real-world-evidence-an-expert-consensus-on-definitions-and-methods',n:'Definições e métodos de consenso para estudos de segurança de medicamentos na gestação.'},
+{t:'Advances in genetic and genomic tools for epidemiological research',o:'Frontiers — Research Topic',c:'artigos',a:'internacional',s:['Genômica e medicina de precisão','Epidemiologia e bioestatística'],d:'2027-01-31',u:'https://www.frontiersin.org/research-topics/75900/advances-in-genetic-and-genomic-tools-for-epidemiological-research'},
+{t:'Beyond outbreak detection: intelligent surveillance, predictive analytics and interventions',o:'Infectious Disease Modelling (KeAi) — edição especial',c:'artigos',a:'internacional',s:['Doenças infecciosas e saúde global','Saúde digital e IA'],d:'2027-07-30',u:'https://www.keaipublishing.com/en/journals/infectious-disease-modelling/call-for-papers/special-issue-on-beyond-outbreak-detection-intelligent-surveillance-predictive-analytics-and-interventions/',n:'Publicação da edição prevista para 2028.'},
+{t:'IA e machine learning em farmacoepidemiologia e RWE',o:'Pharmacoepidemiology and Drug Safety (Wiley)',c:'artigos',a:'internacional',s:['Farmacoepidemiologia, RWE e ATS','Saúde digital e IA'],d:null,st:'continuo',u:'https://onlinelibrary.wiley.com/journal/10991557',n:'Seção temática permanente; confirme o escopo na página da revista.'},
+{t:'Oculomics: eye and systemic health',o:'Ophthalmic Epidemiology (Taylor & Francis)',c:'artigos',a:'internacional',s:['Clínica e cuidado','Epidemiologia e bioestatística'],d:'2027-07-01',u:'https://think.taylorandfrancis.com/special_issues/oculomics-eye-and-systemic-health/',n:'Publicação prevista para o fim de 2027.'},
+{t:'Health systems research for a new era: foundations, frontiers, futures',o:'Health Systems & Reform — Article Collection',c:'artigos',a:'internacional',s:['Saúde coletiva e políticas'],d:'2027-03-26',u:'https://callforpapers.taylorandfrancis.com/article_collections/health-systems-research-for-a-new-era-foundations-frontiers-futures/'},
+{t:'Real-world evidence and data quality in healthcare',o:'BMC Medical Research Methodology — Collection',c:'artigos',a:'internacional',s:['Farmacoepidemiologia, RWE e ATS','Epidemiologia e bioestatística'],d:'2027-06-25',u:'https://link.springer.com/journal/12874/collections',add:'2026-12-13'},
+{t:'Innovations in clinical trial design',o:'BMC Medical Research Methodology — Collection',c:'artigos',a:'internacional',s:['Epidemiologia e bioestatística','Clínica e cuidado'],d:'2027-03-05',u:'https://link.springer.com/journal/12874/collections',add:'2026-12-13'},
+{t:'Omics, big data, and bioinformatics in clinical research',o:'BMC Medical Research Methodology — Collection',c:'artigos',a:'internacional',s:['Genômica e medicina de precisão','Saúde digital e IA'],d:'2027-02-26',u:'https://link.springer.com/journal/12874/collections',add:'2026-12-13'},
+{t:'Cohort profiles for global public health research',o:'BMC Global and Public Health — Collection',c:'artigos',a:'internacional',s:['Epidemiologia e bioestatística','Saúde coletiva e políticas'],d:'2027-02-19',u:'https://link.springer.com/journal/44263/collections',add:'2026-12-13'},
+{t:'Advanced data-driven analytical frameworks to support and improve policy decisions',o:'BMC Global and Public Health — Collection',c:'artigos',a:'internacional',s:['Saúde digital e IA','Saúde coletiva e políticas'],d:'2027-02-15',u:'https://link.springer.com/journal/44263/collections',add:'2026-12-13'},
+{t:'Strengthening the use of wastewater surveillance under the One Health framework',o:'BMC Global and Public Health — Collection',c:'artigos',a:'internacional',s:['Doenças infecciosas e saúde global'],d:'2027-02-12',u:'https://link.springer.com/journal/44263/collections',add:'2026-12-13'},
+{t:'Development and application of scalable genomic tools for pathogen surveillance and epidemiology',o:'BMC Global and Public Health — Collection',c:'artigos',a:'internacional',s:['Doenças infecciosas e saúde global','Genômica e medicina de precisão'],d:'2027-03-12',u:'https://link.springer.com/journal/44263/collections',add:'2026-12-13'},
+{t:'Digital solutions and approaches for healthcare adherence',o:'BMC Global and Public Health — Collection',c:'artigos',a:'internacional',s:['Saúde digital e IA','Clínica e cuidado'],d:'2027-04-22',u:'https://link.springer.com/journal/44263/collections',add:'2026-12-13'},
+{t:'Innovations in antibiotic stewardship programs',o:'BMC Global and Public Health — Collection',c:'artigos',a:'internacional',s:['Doenças infecciosas e saúde global','Farmacoepidemiologia, RWE e ATS'],d:'2027-06-09',u:'https://link.springer.com/journal/44263/collections',add:'2026-12-13'},
+{t:'Dengue and chikungunya: advancing science, surveillance, and policy in a changing world',o:'BMC Global and Public Health — Collection',c:'artigos',a:'internacional',s:['Doenças infecciosas e saúde global'],d:'2027-06-25',u:'https://link.springer.com/journal/44263/collections',add:'2026-12-13'},
+{t:'Impacts of social media and digital technologies on children and adolescents',o:'BMC Medicine — Collection',c:'artigos',a:'internacional',s:['Saúde mental','Saúde digital e IA'],d:'2027-02-08',u:'https://link.springer.com/journal/12916/collections',add:'2026-12-13'},
+{t:'Precision diabetes',o:'BMC Medicine — Collection',c:'artigos',a:'internacional',s:['Clínica e cuidado','Genômica e medicina de precisão'],d:'2027-07-14',u:'https://link.springer.com/journal/12916/collections',add:'2026-12-13'},
+
+{t:'Chamada CNPq nº 38/2026 — CT&I para enfrentamento ao feminicídio e às violências de gênero contra as mulheres',o:'CNPq',c:'fomento',a:'nacional',s:['Saúde coletiva e políticas','Saúde mental'],d:'2027-03-02',u:'https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-38-2026/chamada-publica-cnpq-N-38-2026'},
+{t:'Chamada CNPq/MCTI/FNDCT CT-HIDRO nº 27/2026 — Vulnerabilidades em eventos climáticos extremos',o:'CNPq / MCTI',c:'fomento',a:'nacional',s:['Saúde coletiva e políticas'],d:'2027-02-01',u:'https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-27-2026/chamada-publica-cnpq-N-27-2026',n:'Clima e saúde: confira se o seu tema cabe nas linhas da chamada.'},
+{t:'Chamada CNPq/MIR nº 23/2026 — Programa Lélia Gonzalez',o:'CNPq / Ministério da Igualdade Racial',c:'fomento',a:'nacional',s:['Saúde coletiva e políticas'],d:'2027-03-01',u:'https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-23-2026/chamada-publica-cnpq-N-23-2026',n:'Chamada multitemática; relevante para pesquisa em saúde da população negra.'},
+{t:'Chamada MCTI/CNPq/CISB/SAAB nº 37/2026 — Cooperação Brasil–Suécia',o:'CNPq / CISB',c:'fomento',a:'internacional',s:['Clínica e cuidado','Saúde digital e IA'],d:'2027-03-12',u:'https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-37-2026/chamada-publica-cnpq-N-37-2026',n:'Cooperação bilateral; verifique as áreas elegíveis.'},
+{t:'Global Health EDCTP3 — chamadas 2027 (ensaios clínicos em doenças infecciosas e não transmissíveis; tradução de resultados para políticas)',o:'Global Health EDCTP3 (UE–África)',c:'fomento',a:'internacional',s:['Doenças infecciosas e saúde global','Clínica e cuidado'],d:'2027-03-09',u:'https://www.global-health-edctp3.europa.eu/funding/calls-proposals_en',ag:1,n:'Abertura em 19/01/2027 confirmada no site oficial; o prazo de 9/03 (1ª etapa) ainda só aparece em fonte secundária. última rodada do programa (€50 milhões). Consórcios com parceiros africanos e europeus.'},
+{t:'Wellcome Discovery Awards',o:'Wellcome (Reino Unido)',c:'fomento',a:'internacional',s:['Clínica e cuidado','Saúde coletiva e políticas','Doenças infecciosas e saúde global'],d:null,st:'continuo',u:'https://wellcome.org/research-funding/schemes/wellcome-discovery-awards',n:'Submissão a qualquer momento; próxima decisão em julho de 2027. Aceita instituições fora do Reino Unido, com regras próprias para países de renda baixa e média.'},
+{t:'NIH Collaborative International Research Project (PF5) — PA-26-002',o:'NIH / Fogarty',c:'fomento',a:'internacional',s:['Clínica e cuidado','Doenças infecciosas e saúde global'],d:null,st:'continuo',u:'https://apply07.grants.gov/grantsws/rest/opportunity/att/download/355301',n:'Parceria obrigatória com instituição dos EUA (prime award + foreign award); segue os ciclos padrão do NIH.'},
+
+{t:'ISPOR 2027 — resumos de pesquisa (Denver, 23–26/05/2027)',o:'ISPOR',c:'eventos',a:'internacional',s:['Farmacoepidemiologia, RWE e ATS'],d:'2027-01-09',h:'01:59',n:'Prazo oficial: 8/01/2027 às 23:59 (horário do leste dos EUA).',u:'https://www.ispor.org/conferences-education/conferences/upcoming-conferences/ispor-2027/abstract-information'},
+{t:'SER 2027 — resumos do Annual Meeting (Detroit, 15–18/06/2027)',o:'Society for Epidemiologic Research',c:'eventos',a:'internacional',s:['Epidemiologia e bioestatística'],d:'2027-01-13',u:'https://epiresearch.org/meetings/'},
+{t:'SER 2027 — Student Dissertation Workshop',o:'Society for Epidemiologic Research',c:'eventos',a:'internacional',s:['Epidemiologia e bioestatística'],d:'2027-02-06',u:'https://epiresearch.org/meetings/',n:'Para doutorandos em epidemiologia.'},
+{t:'SER 2027 — resumos latebreaker',o:'Society for Epidemiologic Research',c:'eventos',a:'internacional',s:['Epidemiologia e bioestatística'],d:'2027-03-03',u:'https://epiresearch.org/meetings/',n:'Abre em 13/02/2027.'},
+{t:'37º International Epilepsy Congress — resumos',o:'ILAE / IBE',c:'eventos',a:'internacional',s:['Clínica e cuidado'],d:'2027-01-29',u:'https://www.ilae.org/congresses/37th-international-epilepsy-congress/section/sectionid/2'},
+{t:'II Congresso Internacional Novas Abordagens em Saúde Mental nas Organizações e NR-01',o:'Doity',c:'eventos',a:'nacional',s:['Saúde mental','Saúde coletiva e políticas'],d:'2027-01-31',u:'https://doity.com.br/ii-congresso-internacional-novas-abordagens-em-saude-mental-nas-organizacoes-e-nr-01-riscos-psicosso/artigos'},
+{t:'III Congresso Internacional de Boas Práticas em Saúde Mental: comportamento suicida, autolesão e luto — pôsteres',o:'Doity',c:'eventos',a:'nacional',s:['Saúde mental'],d:'2027-03-30',u:'https://doity.com.br/iii-congresso-internacional-de-boas-praticas-em-saude-mental-comportamento-suicida-autolesao-e-luto/artigos'},
+{t:'International Conference on Social Science and Medicine — resumos',o:'Elsevier',c:'eventos',a:'internacional',s:['Saúde coletiva e políticas','Saúde mental'],d:'2027-04-23',u:'https://www.elsevier.com/events/conferences/all/international-conference-on-social-science-and-medicine/participate'},
+{t:'ISPOR Europe 2027 (Milão) — propostas de sessão',o:'ISPOR',c:'eventos',a:'internacional',s:['Farmacoepidemiologia, RWE e ATS'],d:'2027-06-04',u:'https://www.ispor.org/conferences-education/conferences/upcoming-conferences/ispor-europe-2027/abstract-information',n:'Abre em 26/03/2027.'},
+{t:'Epidemics 2027 — International Conference on Infectious Disease Dynamics',o:'Elsevier',c:'eventos',a:'internacional',s:['Doenças infecciosas e saúde global','Epidemiologia e bioestatística'],d:'2027-06-18',u:'https://www.elsevier.com/events/conferences/all/international-conference-on-infectious-disease-dynamics/participate'},
+{t:'ISPOR Europe 2027 (Milão, 14–17/11/2027) — resumos de pesquisa',o:'ISPOR',c:'eventos',a:'internacional',s:['Farmacoepidemiologia, RWE e ATS'],d:'2027-06-25',u:'https://www.ispor.org/conferences-education/conferences/upcoming-conferences/ispor-europe-2027/abstract-information',n:'Abre em 16/04/2027.'},
+{t:'IEA World Congress of Epidemiology 2027 (Medellín, 31/08–03/09/2027)',o:'International Epidemiological Association',c:'eventos',a:'internacional',s:['Epidemiologia e bioestatística'],d:null,st:'definir',u:'https://ieaweb.org/ieaevents/',n:'Chamada de resumos ainda não divulgada.'},
+{t:'HTAi 2027 Annual Meeting (Bruxelas, 12–16/06/2027)',o:'Health Technology Assessment international',c:'eventos',a:'internacional',s:['Farmacoepidemiologia, RWE e ATS'],d:null,st:'definir',u:'https://htai.org/event/htai-2027-annual-meeting-2/',n:'Chamada de resumos ainda não divulgada.'},
+{t:'10th Pharmacoepidemiology Research Network Symposium',o:'University of Otago',c:'eventos',a:'internacional',s:['Farmacoepidemiologia, RWE e ATS'],d:null,st:'definir',u:'https://www.otago.ac.nz/pharmacoepidemiology/news/symposium/abstracts/',n:'Chamada de resumos prevista para junho de 2027.'},
+
+{t:'Chamada CNPq nº 33/2026 — Bolsas de Produtividade em Pesquisa (PQ)',o:'CNPq',c:'premios',a:'nacional',s:['Clínica e cuidado','Saúde coletiva e políticas','Epidemiologia e bioestatística'],d:'2027-01-07',u:'https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-33-2026/chamada-publica-cnpq-N-33-2026'},
+{t:'SER 2027 — Travel Award Scholarships',o:'Society for Epidemiologic Research',c:'premios',a:'internacional',s:['Epidemiologia e bioestatística'],d:'2027-01-13',u:'https://epiresearch.org/meetings/'},
+{t:'SER 2027 — indicações a prêmios',o:'Society for Epidemiologic Research',c:'premios',a:'internacional',s:['Epidemiologia e bioestatística'],d:'2027-01-13',u:'https://epiresearch.org/meetings/'},
+{t:'Wellcome Early-Career Awards',o:'Wellcome (Reino Unido)',c:'premios',a:'internacional',s:['Clínica e cuidado','Saúde coletiva e políticas','Doenças infecciosas e saúde global'],d:null,st:'continuo',u:'https://wellcome.org/research-funding/schemes/wellcome-early-career-awards',n:'Salário e até £400 mil para a pesquisa; submissão a qualquer momento, com rodadas de decisão em maio e setembro de 2027.'},
+{t:'Wellcome Career Development Awards',o:'Wellcome (Reino Unido)',c:'premios',a:'internacional',s:['Clínica e cuidado','Saúde coletiva e políticas','Doenças infecciosas e saúde global'],d:null,st:'continuo',u:'https://wellcome.org/research-funding/schemes/wellcome-career-development-awards',n:'Para pesquisadores de meio de carreira; submissão a qualquer momento.'}
+];
+D.forEach((x,i)=>{x.add=x.add||UPDATED;x.i=i});
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const BR=(()=>{try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=k=>p.find(x=>x.type===k).value;return {d:g('year')+'-'+g('month')+'-'+g('day'),h:g('hour')+':'+g('minute')}}catch(e){const n=new Date(Date.now()-3*36e5);return {d:n.toISOString().slice(0,10),h:n.toISOString().slice(11,16)}}})();
+const today=pd(BR.d);
+const days=x=>x.d?Math.round((pd(x.d)-today)/864e5):null;
+const live=D.filter(x=>!x.d||days(x)>0||(days(x)===0&&(!x.h||x.h>BR.h)));
+
+const subs=[...new Set(D.flatMap(x=>x.s))].sort((a,b)=>a.localeCompare(b,'pt'));
+const subOpts=()=>{const v=$('#sub').value;$('#sub').querySelectorAll('option:not([data-i])').forEach(o=>o.remove());$('#sub').insertAdjacentHTML('beforeend',subs.map(s=>`<option value="${esc(s)}">${esc(sl(s))}</option>`).join(''));$('#sub').value=v};
+
+let F={c:'',q:'',amb:'',sub:'',ord:'prazo',m:'',day:''};
+try{Object.assign(F,JSON.parse(localStorage.getItem('radarF')||'{}'))}catch(e){}
+
+const months=[];for(let k=0;k<13;k++){const d=new Date(today.getFullYear(),today.getMonth()+k,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+
+function pass(x,skipM){
+ if(F.c&&x.c!==F.c)return false;
+ if(F.amb&&x.a!==F.amb)return false;
+ if(F.sub&&!x.s.includes(F.sub))return false;
+ if(!skipM&&F.m&&(!x.d||x.d.slice(0,7)!==F.m))return false;
+ if(!skipM&&F.day&&x.d!==F.day)return false;
+ if(F.q){const q=F.q.toLowerCase();if(!(x.t+' '+x.o+' '+(x.n||'')+' '+x.s.join(' ')).toLowerCase().includes(q))return false}
+ return true}
+
+function gcal(x){if(x.h){const s=x.d.replace(/-/g,'')+'T'+x.h.replace(':','')+'00';return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=America/Sao_Paulo&text='+encodeURIComponent(L().dl+': '+x.t)+'&dates='+s+'/'+s+'&details='+encodeURIComponent(x.o+'\n'+x.u)}const a=x.d.replace(/-/g,'');const e=pd(x.d);e.setDate(e.getDate()+1);const b=e.getFullYear()+String(e.getMonth()+1).padStart(2,'0')+String(e.getDate()).padStart(2,'0');
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(L().dl+': '+x.t)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(x.o+'\n'+x.u)}
+
+function ocal(x){const e=pd(x.d);e.setDate(e.getDate()+1);const nx=e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0');
+ const q=x.h?'&startdt='+x.d+'T'+x.h+':00-03:00&enddt='+x.d+'T'+x.h+':00-03:00':'&startdt='+x.d+'&enddt='+nx+'&allday=true';
+ return 'https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject='+encodeURIComponent(L().dl+': '+x.t)+q+'&body='+encodeURIComponent(x.o+' — '+x.u)}
+const key=x=>x.t;
+let SEL=new Set();try{SEL=new Set(JSON.parse(localStorage.getItem('radarSel')||'[]'))}catch(e){}
+const saveSel=()=>{try{localStorage.setItem('radarSel',JSON.stringify([...SEL]))}catch(e){}};
+const ie=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const fold=l=>{let o='';while(l.length>73){o+=l.slice(0,73)+'\r\n ';l=l.slice(73)}return o+l};
+function ics(items){
+ const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const ev=items.map(x=>{let a;
+  if(x.h){const [Y,M,Dd]=x.d.split('-').map(Number);const [hh,mi]=x.h.split(':').map(Number);const u=new Date(Date.UTC(Y,M-1,Dd,hh+3,mi));const z=u.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';a=['DTSTART:'+z,'DTEND:'+z]}
+  else{const e=pd(x.d);e.setDate(e.getDate()+1);a=['DTSTART;VALUE=DATE:'+x.d.replace(/-/g,''),'DTEND;VALUE=DATE:'+e.getFullYear()+String(e.getMonth()+1).padStart(2,'0')+String(e.getDate()).padStart(2,'0')]}
+  let h=0;for(const c of x.t)h=(h*31+c.charCodeAt(0))>>>0;
+  return ['BEGIN:VEVENT','UID:radar-'+h.toString(36)+'-'+x.d+'@radar-chamadas-saude','DTSTAMP:'+st,...a,'SUMMARY:'+ie(L().dl+': '+x.t),'DESCRIPTION:'+ie(x.o+(x.n?'\n'+x.n:'')+'\n'+x.u),'URL:'+x.u,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(L().rem),'TRIGGER:-P7D','END:VALARM','END:VEVENT']});
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Radar de chamadas em saude//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+ie(L().h1),...ev.flat(),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'}
+const selItems=()=>live.filter(x=>x.d&&SEL.has(key(x))).sort((a,b)=>a.d.localeCompare(b.d));
+function sbar(){const n=selItems().length;$('#sbar').classList.toggle('on',n>0);$('#scount').textContent=L().nsel(n)}
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',5000)}
+let DL=null;
+let CM=BR.d.slice(0,7);
+function cal(){
+ const [y,m]=CM.split('-').map(Number);const MESL=L().MESL;
+ $('#ctit').textContent=MESL[m-1]+' '+y;
+ $('#cprev').setAttribute('aria-label',L().prev);$('#cnext').setAttribute('aria-label',L().next);
+ $('#cprev').disabled=CM<=BR.d.slice(0,7);
+ $('#cw').innerHTML=L().wd.map(w=>`<span>${w}</span>`).join('');
+ const base=live.filter(x=>x.d&&pass(x,true));
+ const first=new Date(y,m-1,1);const start=new Date(y,m-1,1-first.getDay());let h='';
+ for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);
+  const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const ev=base.filter(x=>x.d===ds);const out=d.getMonth()!==m-1;
+  if(k>=35&&out&&d.getDate()<8)break;
+  h+=`<button type="button" class="dy${out?' o':''}${ds===BR.d?' td':''}${ev.length?' e':''}" data-d="${ds}" aria-pressed="${F.day===ds}" aria-label="${d.getDate()} ${MESL[d.getMonth()]}: ${ev.length} ${L().dp}" ${ev.length?'':'tabindex="-1"'}>${d.getDate()}<span class="dots">${ev.slice(0,6).map(x=>`<i style="background:${COL[x.c]}"></i>`).join('')}</span></button>`}
+ $('#cg').innerHTML=h}
+function radar(){
+ const R=180,c=200,rr=n=>28+Math.sqrt(Math.min(n,365)/365)*(R-28);
+ const rings=[7,30,90,180,365].map((n,i)=>[n,L().rings[i]]);
+ const ang={artigos:-90,fomento:0,eventos:90,premios:180};
+ let s=`<defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1b6b66"/><stop offset="1" stop-color="#0d4747"/></radialGradient><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ee0b8" stop-opacity="0"/><stop offset="1" stop-color="#7ee0b8" stop-opacity=".35"/></linearGradient></defs>`;
+ s+=`<circle cx="${c}" cy="${c}" r="${R}" fill="url(#g)" stroke="#7ee0b8" stroke-opacity=".5"/>`;
+ s+=rings.map(([n,l])=>`<circle cx="${c}" cy="${c}" r="${rr(n)}" fill="none" stroke="#7ee0b8" stroke-opacity=".22" stroke-dasharray="${n===365?'0':'3 4'}"/><text x="${(c+rr(n)*0.7071+3).toFixed(1)}" y="${(c+rr(n)*0.7071+12).toFixed(1)}" fill="#bfeedd" font-size="11" opacity=".85">${l}</text>`).join('');
+ s+=`<line x1="${c-R}" y1="${c}" x2="${c+R}" y2="${c}" stroke="#7ee0b8" stroke-opacity=".15"/><line x1="${c}" y1="${c-R}" x2="${c}" y2="${c+R}" stroke="#7ee0b8" stroke-opacity=".15"/>`;
+ s+=`<g class="sw"><path d="M${c},${c} L${c+R},${c} A${R},${R} 0 0,0 ${c+R*Math.cos(-Math.PI/4)},${c+R*Math.sin(-Math.PI/4)} Z" fill="url(#sw)"/><line x1="${c}" y1="${c}" x2="${c+R}" y2="${c}" stroke="#7ee0b8" stroke-width="2" stroke-opacity=".8"/></g>`;
+ s+=`<circle cx="${c}" cy="${c}" r="5" fill="#ff6f61"/>`;
+ live.filter(x=>x.d&&pass(x,true)).forEach(x=>{const n=days(x);const h=((x.i*47)%60)-30;const a=(ang[x.c]+h)*Math.PI/180;const r=rr(n);
+  s+=`<a href="${esc(x.u)}" target="_blank" rel="noopener"><circle class="b" cx="${(c+r*Math.cos(a)).toFixed(1)}" cy="${(c+r*Math.sin(a)).toFixed(1)}" r="6" fill="${COL[x.c]}" stroke="#fff" stroke-width="1.5"><title>${esc(x.t)} — ${L().tip(n)}</title></circle></a>`});
+ $('#radar').innerHTML=s}
+
+function card(x){
+ const n=days(x);const u=n!==null&&n<=1?'u1':n!==null&&n<=7?'u7':'';
+ const left=n===null?'':n===0?L().today:n===1?L().tom:L().left(n);const MES=L().MES;
+ const dt=x.d?`<div class="dt"><b>${pd(x.d).getDate()}</b><span>${MES[pd(x.d).getMonth()]} ${String(pd(x.d).getFullYear()).slice(2)}</span></div>`:`<div class="dt nd">${esc(L().ST[x.st])}</div>`;
+ return `<article class="cd ${x.c} ${u} ${x.d&&SEL.has(key(x))?'sl':''}">
+ <div class="hd">${dt}<div class="pl"><span class="cat">${esc(L().C[x.c])}</span>${left?`<span class="left">${left}</span>`:''}</div></div>
+ <h3><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a></h3>
+ <div class="org">${esc(x.o)}</div>
+ ${x.d?`<div class="hr">${x.h?L().hb(esc(x.h)):L().hn}</div>`:''}
+ ${x.n?`<p class="nt">${esc(x.n)}</p>`:''}
+ <div class="tags"><span>${x.a==='nacional'?L().nat:L().int}</span>${x.s.map(s=>`<span>${esc(sl(s))}</span>`).join('')}${x.ag?`<span>${L().ag}</span>`:''}</div>
+ <div class="act"><a href="${esc(x.u)}" target="_blank" rel="noopener">${L().off}</a>${x.d?`<a href="${esc(gcal(x))}" target="_blank" rel="noopener">${L().cal}</a><a href="${esc(ocal(x))}" target="_blank" rel="noopener">${L().outl}</a><label><input type="checkbox" data-k="${x.i}" ${SEL.has(key(x))?'checked':''}>${L().sel}</label>`:''}</div>
+ </article>`}
+
+function render(){
+ try{localStorage.setItem('radarF',JSON.stringify(F))}catch(e){}
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===F.c));
+ $('#q').value=F.q;$('#amb').value=F.amb;$('#sub').value=F.sub;$('#ord').value=F.ord;
+ const base=live.filter(x=>pass(x,true));
+ const MES=L().MES;
+ const cnt=months.map(m=>base.filter(x=>x.d&&x.d.slice(0,7)===m).length);const mx=Math.max(1,...cnt);
+ $('#mrow').innerHTML=months.map((m,k)=>{const [y,mm]=m.split('-');return `<button class="mcol" data-m="${m}" aria-pressed="${F.m===m}" aria-label="${MES[mm-1]} ${y}: ${cnt[k]} ${L().dp}"><em>${cnt[k]||''}</em><i style="height:${cnt[k]/mx*110}px"></i><small>${MES[mm-1]}${k===0||mm==='01'?' '+y.slice(2):''}</small></button>`}).join('');
+ let Ls=live.filter(x=>pass(x));
+ Ls.sort(F.ord==='novo'?(a,b)=>b.add.localeCompare(a.add)||a.i-b.i:(a,b)=>(a.d?0:1)-(b.d?0:1)||(a.d||'').localeCompare(b.d||'')||a.i-b.i);
+ $('#cards').innerHTML=Ls.map(card).join('');
+ $('#empty').style.display=Ls.length?'none':'block';
+ const mlab=F.day?L().ind(+F.day.slice(8),L().MESL[+F.day.slice(5,7)-1],F.day.slice(0,4)):F.m?L().inm(MES[+F.m.slice(5)-1],F.m.slice(0,4)):'';
+ $('#count').textContent=L().cnt(Ls.length)+mlab;
+ radar();cal();sbar();
+}
+const dd=live.filter(x=>x.d).map(days);
+$('#sOpen').textContent=live.length;$('#s30').textContent=dd.filter(n=>n<=30).length;$('#s7').textContent=dd.filter(n=>n<=7).length;
+function apply(){
+ document.documentElement.lang=LG==='pt'?'pt-BR':LG;document.title=L().h1;
+ document.querySelectorAll('[data-i]').forEach(e=>{const v=L()[e.dataset.i];if(typeof v==='string')e.innerHTML=v});
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LG));
+ $('#q').placeholder=L().q;$('#q').setAttribute('aria-label',L().q);
+ $('#radar').setAttribute('aria-label',L().radar);$('#mrow').setAttribute('aria-label',L().mf);$('#tabs').setAttribute('aria-label',L().cat);
+ const [uy,um,ud]=UPDATED.split('-');$('#upd').textContent=L().upd+': '+(LG==='en'?um+'/'+ud+'/'+uy:ud+'/'+um+'/'+uy)+'.';
+ $('#plinks').innerHTML=[['lattes','Lattes'],['linkedin','LinkedIn'],['orcid','ORCID']].filter(([k])=>LINKS[k]).map(([k,n])=>`<a href="${esc(LINKS[k])}" target="_blank" rel="noopener">${n}</a>`).join('');
+ subOpts();render()}
+$('#lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b){LG=b.dataset.l;try{localStorage.setItem('radarL',LG)}catch(x){}apply()}});
+
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.c=b.dataset.c;render()}});
+$('#mrow').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.m=F.m===b.dataset.m?'':b.dataset.m;F.day='';if(F.m)CM=F.m;render()}});
+$('#cg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;F.day=F.day===d?'':d;F.m='';if(d.slice(0,7)!==CM)CM=d.slice(0,7);render();if(F.day)$('#list').scrollIntoView({behavior:'smooth'})});
+$('#cprev').addEventListener('click',()=>{const [y,m]=CM.split('-').map(Number);const d=new Date(y,m-2,1);CM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cal()});
+$('#cnext').addEventListener('click',()=>{const [y,m]=CM.split('-').map(Number);const d=new Date(y,m,1);CM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');cal()});
+$('#cards').addEventListener('change',e=>{const c=e.target.closest('input[data-k]');if(!c)return;const x=D[+c.dataset.k];c.checked?SEL.add(key(x)):SEL.delete(key(x));saveSel();c.closest('.cd').classList.toggle('sl',c.checked);sbar()});
+$('#selvis').addEventListener('click',()=>{live.filter(x=>x.d&&pass(x)).forEach(x=>SEL.add(key(x)));saveSel();render()});
+$('#sclr').addEventListener('click',()=>{SEL.clear();saveSel();render()});
+const fb=()=>{$('#ovta').value=ics(selItems());$('#ov').classList.add('on');$('#ovc').focus()};
+$('#sdl').addEventListener('click',async()=>{if(!window.claude){try{const u=URL.createObjectURL(new Blob([ics(selItems())],{type:'text/calendar'}));const el=document.createElement('a');el.href=u;el.download='radar-chamadas-saude.ics';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(L().dlok)}catch(e){fb()}return}if(!DL){fb();return}try{await DL.save({filename:'radar-chamadas-saude.ics',data:ics(selItems())});toast(L().dlok)}catch(e){if(e&&e.code==='declined')toast(L().dlno);else fb()}});
+$('#ovx').addEventListener('click',()=>$('#ov').classList.remove('on'));
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').classList.remove('on')});
+$('#ovc').addEventListener('click',async()=>{const ta=$('#ovta');try{await navigator.clipboard.writeText(ta.value);toast(L().cpok)}catch(e){ta.select();toast(L().cpok)}});
+(async()=>{try{DL=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){DL=null}})();
+$('#q').addEventListener('input',e=>{F.q=e.target.value;render()});
+['amb','sub','ord'].forEach(k=>$('#'+k).addEventListener('change',e=>{F[k]=e.target.value;render()}));
+const clr=()=>{F={c:'',q:'',amb:'',sub:'',ord:'prazo',m:'',day:''};render()};
+$('#clear').addEventListener('click',clr);$('#clear2').addEventListener('click',clr);
+apply();
+}
+</script>
+</body>
+</html>
