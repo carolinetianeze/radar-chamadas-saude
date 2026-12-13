@@ -1,4 +1,4 @@
-# Radar de chamadas em saúde
+# Radar de chamadas abertas na área de saúde
 
 Radar de chamadas abertas em ciências da saúde, nacionais e internacionais: chamadas de artigos, editais de fomento, prazos de eventos e resumos, prêmios e bolsas. Disponível em português, inglês e espanhol.
 
